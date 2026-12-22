@@ -1,58 +1,129 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# iSelect API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel backend project for iSelect, a one-stop insurance platform.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 or newer, with the extensions required by Composer dependencies.
+- Composer 2.
+- Node.js 22.12 or newer and npm for the Vite assets.
+- Git and access to this repository.
+- SQLite with the PHP PDO SQLite extension for the default database setup, or MySQL/MariaDB with the PHP PDO MySQL extension.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+The project uses Laravel 13. Run all installation commands from the project root unless stated otherwise.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Installation
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone the repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/zsphere-inc/iselect-api.git
+cd iselect-api
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+If you already have the project locally, open a terminal in its directory.
 
-## Contributing
+### 2. Install PHP dependencies
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+composer check-platform-reqs
+```
 
-## Code of Conduct
+### 3. Configure the environment
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Copy the example configuration if you do not already have a `.env` file:
 
-## Security Vulnerabilities
+```bash
+cp .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+On Windows Command Prompt, use `copy .env.example .env` instead.
 
-## License
+Update these values in `.env`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```dotenv
+APP_NAME="iSelect API"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+```
+
+Generate the application key:
+
+```bash
+php artisan key:generate
+```
+
+### 4. Set up the database
+
+Choose one database option before running the migrations.
+
+**Option A: SQLite (default)**
+
+Keep `DB_CONNECTION=sqlite` in `.env`, then create the database file if it does not exist:
+
+```bash
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+```
+
+**Option B: MySQL or MariaDB**
+
+Create an empty database named `iselect_api` using your database client. Configure `.env` with your local database credentials:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=iselect_api
+DB_USERNAME=your_database_user
+DB_PASSWORD=your_database_password
+```
+
+After configuring either database, run:
+
+```bash
+php artisan config:clear
+php artisan migrate
+```
+
+Migrations create the application tables, including those used by database sessions, cache, and queues.
+
+### 5. Install and build assets
+
+```bash
+npm install
+npm run build
+```
+
+### 6. Start the application
+
+```bash
+composer run dev
+```
+
+This starts the PHP server, queue listener, log viewer, and Vite. Open [http://localhost:8000](http://localhost:8000) and press `Ctrl+C` in the terminal to stop development.
+
+To run only the PHP server after building assets:
+
+```bash
+php artisan serve
+```
+
+If running only the PHP server, start `php artisan queue:work` in a separate terminal when you need to process queued jobs.
+
+## Tests
+
+```bash
+composer run test
+```
+
+## Common setup issues
+
+- **Missing PHP extension:** install or enable the extension reported by `composer check-platform-reqs`, then rerun `composer install`.
+- **Database connection error:** confirm your `.env` database settings and that MySQL/MariaDB is running, or that the SQLite file exists. Run `php artisan config:clear` after changing settings.
+- **Missing application key:** run `php artisan key:generate` during the initial setup.
+- **Vite manifest not found:** run `npm install` followed by `npm run build`.
+- **Storage permission error:** ensure the user running PHP can write to `storage` and `bootstrap/cache`.
+
+Email uses the `log` mailer by default, so local email output appears in `storage/logs/laravel.log`. Configure the mail settings in `.env` to use an actual mail server.
