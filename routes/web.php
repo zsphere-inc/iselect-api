@@ -2,12 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 
-// Maintenance page view
+// Redirect visitors to /maintenance while the project is not live
 Route::view('/maintenance', 'maintenance')->name('maintenance');
 
-// Redirect visitors to /maintenance while the project is not live
 Route::get('/', function () {
-    if (env('APP_MAINTENANCE_MODE', true)) {
+    if (config('app.maintenance_mode', true)) {
         return redirect()->route('maintenance');
     }
 
